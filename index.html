@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Devastation ACAAN Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; }
+    .big-btn {
+      height: 78px;
+      font-size: 1.5rem;
+      transition: all 0.1s;
+    }
+    .big-btn:active { transform: scale(0.95); }
+    input[type="tel"] {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+  </style>
+</head>
+<body class="bg-zinc-950 text-white min-h-screen">
+
+  <!-- Devastation Banner (appears on ALL screens) -->
+  <div class="sticky top-0 z-50 bg-zinc-900 border-b border-emerald-500 py-4 text-center shadow-md">
+    <h1 class="text-2xl font-bold tracking-widest text-emerald-400">Devastation ACAAN Calculator</h1>
+  </div>
+
+  <!-- STEP 1: Choose Rank -->
+  <div id="step1" class="screen p-6">
+    <div class="max-w-md mx-auto">
+      <p class="text-center text-zinc-400 mb-6">Select the named card's value</p>
+      
+      <div class="grid grid-cols-4 gap-3">
+        <button onclick="selectRank('Ace')" class="big-btn bg-zinc-800 hover:bg-zinc-700 rounded-3xl">Ace</button>
+        <button onclick="selectRank('2')" class="big-btn bg-zinc-800 hover:bg-zinc-700 rounded-3xl">2</button>
+        <button onclick="selectRank('3')" class="big-btn bg-zinc-800 hover:bg-zinc-700 rounded-3xl">3</button>
+        <button onclick="selectRank('4')" class="big-btn bg-zinc-800 hover:bg-zinc-700 rounded-3xl">4</button>
+        
+        <button onclick="selectRank('5')" class="big-btn bg-zinc-800 hover:bg-zinc-700 rounded-3xl">5</button>
+        <button onclick="selectRank('6')" class="big-btn bg-zinc-800 hover:bg-zinc-700 rounded-3xl">6</button>
+        <button onclick="selectRank('7')" class="big-btn bg-zinc-800 hover:bg-zinc-700 rounded-3xl">7</button>
+        <button onclick="selectRank('8')" class="big-btn bg-zinc-800 hover:bg-zinc-700 rounded-3xl">8</button>
+        
+        <button onclick="selectRank('9')" class="big-btn bg-zinc-800 hover:bg-zinc-700 rounded-3xl">9</button>
+        <button onclick="selectRank('10')" class="big-btn bg-zinc-800 hover:bg-zinc-700 rounded-3xl">10</button>
+        <button onclick="selectRank('Jack')" class="big-btn bg-zinc-800 hover:bg-zinc-700 rounded-3xl">J</button>
+        <button onclick="selectRank('Queen')" class="big-btn bg-zinc-800 hover:bg-zinc-700 rounded-3xl">Q</button>
+        
+        <button onclick="selectRank('King')" class="big-btn bg-zinc-800 hover:bg-zinc-700 rounded-3xl col-span-4">King</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: Choose Suit -->
+  <div id="step2" class="screen hidden p-6">
+    <div class="max-w-md mx-auto">
+      <button onclick="backToStep1()" class="mb-6 text-zinc-400 flex items-center gap-2">
+        ← Back
+      </button>
+      <h2 id="selectedRank" class="text-4xl font-bold text-center mb-8"></h2>
+      <p class="text-center text-zinc-400 mb-8">Choose suit</p>
+      
+      <div class="grid grid-cols-2 gap-4">
+        <button onclick="selectSuit('Spades')" class="big-btn bg-zinc-800 hover:bg-zinc-700 rounded-3xl text-3xl">♠</button>
+        <button onclick="selectSuit('Hearts')" class="big-btn bg-red-900 hover:bg-red-800 rounded-3xl text-3xl">♥</button>
+        <button onclick="selectSuit('Diamonds')" class="big-btn bg-red-900 hover:bg-red-800 rounded-3xl text-3xl">♦</button>
+        <button onclick="selectSuit('Clubs')" class="big-btn bg-zinc-800 hover:bg-zinc-700 rounded-3xl text-3xl">♣</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: Enter Position -->
+  <div id="step3" class="screen hidden p-6">
+    <div class="max-w-md mx-auto">
+      <button onclick="backToStep2()" class="mb-6 text-zinc-400 flex items-center gap-2">
+        ← Back
+      </button>
+      
+      <div class="text-center mb-8">
+        <p class="text-zinc-400">Named card</p>
+        <p id="fullCard" class="text-4xl font-medium mt-1"></p>
+      </div>
+      
+      <label class="block text-center text-zinc-400 mb-3">Desired position</label>
+      <input 
+        type="tel" 
+        inputmode="numeric" 
+        pattern="[0-9]*" 
+        id="positionInput" 
+        placeholder=" "
+        class="w-full bg-zinc-900 text-center text-6xl font-semibold h-28 rounded-3xl focus:outline-none focus:ring-4 focus:ring-emerald-500 border-2 border-transparent">
+      
+      <button onclick="calculateCut()" 
+              class="mt-10 w-full py-6 bg-emerald-500 hover:bg-emerald-600 text-black font-bold text-2xl rounded-3xl">
+        CALCULATE CUT
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 4: Result -->
+  <div id="step4" class="screen hidden p-6">
+    <div class="max-w-md mx-auto text-center">
+      <button onclick="restart()" class="absolute top-6 left-6 text-zinc-400">New Card</button>
+      
+      <!-- Input summary – now SMALLER and more compact -->
+      <div class="mt-8 mb-8 text-left max-w-xs mx-auto bg-zinc-900 rounded-3xl p-4">
+        <div class="flex justify-between items-baseline text-xs">
+          <div>
+            <span class="text-zinc-400">Named card</span><br>
+            <span id="namedCardResult" class="font-medium text-white text-xl"></span>
+          </div>
+          <div class="text-right">
+            <span class="text-zinc-400">Position</span><br>
+            <span id="desiredPositionResult" class="font-semibold text-emerald-400 text-3xl"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- NORMAL CASE – main result now LARGER -->
+      <div id="normalSection">
+        <h2 class="text-emerald-400 text-3xl font-semibold">Cut this card to the face</h2>
+        <div id="cutCard" class="text-6xl font-medium mt-8 mb-2"></div>
+        <div id="cutPosition" class="text-emerald-400 text-2xl"></div>
+      </div>
+
+      <!-- SPECIAL CASE – main result now LARGER -->
+      <div id="specialSection" class="hidden">
+        <h2 class="text-emerald-400 text-3xl font-semibold mt-8">I was thinking of</h2>
+      </div>
+
+      <div id="instruction" class="mt-8 bg-zinc-900 rounded-3xl p-6 text-left text-lg leading-tight"></div>
+      
+      <button onclick="restart()" 
+              class="mt-12 w-full py-5 bg-white text-zinc-950 font-semibold rounded-3xl text-xl">
+        Do Another Calculation
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const deck = [
+      "9 of Spades", "6 of Diamonds", "10 of Spades", "7 of Diamonds", "Jack of Spades",
+      "8 of Diamonds", "Queen of Spades", "9 of Diamonds", "King of Spades", "10 of Diamonds",
+      "Ace of Hearts", "Jack of Diamonds", "2 of Hearts", "Queen of Diamonds", "3 of Hearts",
+      "King of Diamonds", "4 of Hearts", "5 of Hearts", "6 of Hearts", "10 of Clubs",
+      "7 of Hearts", "Ace of Spades", "8 of Hearts", "Jack of Clubs", "9 of Hearts",
+      "2 of Spades", "10 of Hearts", "Queen of Clubs", "Jack of Hearts", "3 of Spades",
+      "Queen of Hearts", "King of Clubs", "King of Hearts", "4 of Spades", "Ace of Clubs",
+      "Ace of Diamonds", "2 of Clubs", "5 of Spades", "3 of Clubs", "2 of Diamonds",
+      "4 of Clubs", "6 of Spades", "5 of Clubs", "3 of Diamonds", "6 of Clubs",
+      "7 of Spades", "7 of Clubs", "4 of Diamonds", "8 of Clubs", "8 of Spades",
+      "9 of Clubs", "5 of Diamonds"
+    ];
+
+    let selectedRank = "";
+    let selectedSuit = "";
+
+    function showScreen(step) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+      document.getElementById(step).classList.remove('hidden');
+    }
+
+    function selectRank(rank) {
+      selectedRank = rank;
+      document.getElementById('selectedRank').textContent = rank;
+      showScreen('step2');
+    }
+
+    function selectSuit(suit) {
+      selectedSuit = suit;
+      document.getElementById('fullCard').textContent = `${selectedRank} of ${suit}`;
+      showScreen('step3');
+      
+      setTimeout(() => {
+        const input = document.getElementById('positionInput');
+        input.focus();
+        input.select();
+      }, 300);
+    }
+
+    function backToStep1() { showScreen('step1'); }
+    function backToStep2() { showScreen('step2'); }
+
+    function calculateCut() {
+      const namedCard = `${selectedRank} of ${selectedSuit}`;
+      const P = deck.findIndex(c => c.toLowerCase() === namedCard.toLowerCase()) + 1;
+      let D = parseInt(document.getElementById('positionInput').value);
+      if (isNaN(D) || D < 1 || D > 52) D = 26;
+
+      if (P === 0) {
+        alert("Card not found in stack!");
+        return;
+      }
+
+      let M = (P - D) % 52;
+      if (M < 0) M += 52;
+
+      let cutCard = M === 0 ? deck[51] : deck[M - 1];
+      let cutPos = M === 0 ? 52 : M;
+
+      const isSpecialCase = (cutPos <= 8 && P > cutPos);
+
+      document.getElementById('namedCardResult').textContent = namedCard;
+      document.getElementById('desiredPositionResult').textContent = D;
+
+      const normalSection = document.getElementById('normalSection');
+      const specialSection = document.getElementById('specialSection');
+      const instructionEl = document.getElementById('instruction');
+
+      if (isSpecialCase) {
+        normalSection.classList.add('hidden');
+        specialSection.classList.remove('hidden');
+        instructionEl.innerHTML = `I was thinking of <strong>${cutCard}</strong> at position <strong>${cutPos}</strong>`;
+      } else {
+        normalSection.classList.remove('hidden');
+        specialSection.classList.add('hidden');
+        
+        document.getElementById('cutCard').textContent = cutCard;
+        document.getElementById('cutPosition').innerHTML = `Currently at position <strong>${cutPos}</strong>`;
+        
+        if (M === 0) {
+          instructionEl.innerHTML = "No cut needed — the card is already at the correct position.";
+        } else {
+          instructionEl.innerHTML = `Cut the top <strong>${M}</strong> card${M === 1 ? '' : 's'} to the bottom.`;
+        }
+      }
+
+      showScreen('step4');
+    }
+
+    function restart() {
+      document.getElementById('positionInput').value = '';
+      showScreen('step1');
+    }
+  </script>
+</body>
+</html>
